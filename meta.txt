@@ -1,0 +1,14 @@
+['usia', 'nmkab', 'jns_kel', 'nmkec', 'nmdesa', 'jumlah', 'kdkec', 'kddesa', 'kdkab', 'tahun_data']
+   usia         nmkab    jns_kel        nmkec       nmdesa  jumlah     kdkec  \
+0     6  BANJARNEGARA  Laki-Laki  BANJARMANGU  BANJARMANGU       1  33.04.09   
+1    10  BANJARNEGARA  Laki-Laki  BANJARMANGU    JENGGAWUR       2  33.04.09   
+2    15  BANJARNEGARA  Perempuan  BANJARMANGU    JENGGAWUR       1  33.04.09   
+3    14  BANJARNEGARA  Perempuan  BANJARMANGU   KALILUNJAR       1  33.04.09   
+4     4  BANJARNEGARA  Perempuan  BANJARMANGU      KENDAGA       1  33.04.09   
+
+          kddesa  kdkab  tahun_data  
+0  33.04.09.2003  33.04        2024  
+1  33.04.09.2001  33.04        2024  
+2  33.04.09.2001  33.04        2024  
+3  33.04.09.2006  33.04        2024  
+4  33.04.09.2008  33.04        2024  

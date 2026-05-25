@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Check-out{% endblock %}
+
+{% block content %}
+
+<!-- Data Table -->
+<section class="bg-surface-container rounded-3xl overflow-hidden border border-white/5 mb-24 mt-10">
+    <div class="p-8 border-b border-white/5 flex items-center justify-between bg-surface-container-high/50">
+        <div>
+            <h3 class="text-xl font-bold tracking-tight">Ranking Wilayah Berisiko</h3>
+            <p class="text-xs font-medium text-outline uppercase tracking-wider mt-1">Hasil Perhitungan Weighted Product (WP)</p>
+        </div>
+        <div class="flex gap-2 hidden md:flex">
+            <button class="bg-surface-container-lowest border border-white/10 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest hover:bg-surface-container transition-all">Filter</button>
+            <button class="bg-surface-container-lowest border border-white/10 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest hover:bg-surface-container transition-all">Sort By Rank</button>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-container-lowest">
+                <tr>
+                    <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline w-16">Rank</th>
+                    <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline">Kabupaten/Kota</th>
+                    <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline">Total ABK (C1)</th>
+                    <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline text-[#60A5FA]">Laki-Laki</th>
+                    <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline text-[#F472B6]">Perempuan</th>
+                    <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline">Usia Rawan (C2)</th>
+                    <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline">Vektor S</th>
+                    <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline">Vektor V</th>
+                    <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline text-center">Status Risiko</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5" id="table-body">
+                <!-- API Data injected here via JS -->
+            </tbody>
+        </table>
+    </div>
+    <div class="p-6 bg-surface-container-lowest border-t border-white/5 flex justify-center">
+        <button class="text-xs font-bold uppercase tracking-widest text-primary hover:underline">View All 35 Regions</button>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function renderTable(dataToRender) {
+        const tbody = document.getElementById('table-body');
+        tbody.innerHTML = '';
+
+        dataToRender.forEach((kab, idx) => {
+            let mColor = kab.warna;
+            let textColorForBadge = (mColor === '#FFCDD2' || mColor === '#FFC107' || mColor === '#8BC34A') ? '#111317' : '#FFFFFF';
+            let bgClass = (idx % 2 !== 0) ? 'bg-surface-container-low/30' : '';
+
+            let tr = document.createElement('tr');
+            tr.className = `hover:bg-surface-container-high transition-colors group ${bgClass}`;
+            tr.innerHTML = `
+                <td class="px-8 py-6">
+                    <div class="w-8 h-8 rounded-full bg-primary/10 text-primary/80 flex items-center justify-center font-black">${kab.ranking_risiko}</div>
+                </td>
+                <td class="px-8 py-6 font-bold text-on-surface">${kab.nama}</td>
+                <td class="px-8 py-6 font-medium">${kab.c1_total.toLocaleString('id-ID')}</td>
+                <td class="px-8 py-6 font-medium text-[#60A5FA]">${kab.total_laki.toLocaleString('id-ID')}</td>
+                <td class="px-8 py-6 font-medium text-[#F472B6]">${kab.total_perempuan.toLocaleString('id-ID')}</td>
+                <td class="px-8 py-6 font-medium">${kab.c2_rawan.toLocaleString('id-ID')}</td>
+                <td class="px-8 py-6 font-mono text-xs">${kab.vektor_s.toFixed(3)}</td>
+                <td class="px-8 py-6 font-mono text-xs">${kab.vektor_v.toFixed(4)}</td>
+                <td class="px-8 py-6 text-center">
+                    <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter w-full inline-block text-center" style="background-color: ${mColor}; color: ${textColorForBadge};">${kab.risiko}</span>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    fetch('/api/statistik_jateng')
+        .then(response => response.json())
+        .then(data => {
+            renderTable(data);
+        })
+        .catch(error => console.error('Error mengambil data:', error));
+</script>
+{% endblock %}

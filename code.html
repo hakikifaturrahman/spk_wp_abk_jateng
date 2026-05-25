@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Sentinel DSS Central Java</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface-variant": "#becab9",
+                        "primary-fixed-dim": "#78dc77",
+                        "on-secondary-fixed": "#171c22",
+                        "error-container": "#93000a",
+                        "outline": "#899484",
+                        "on-tertiary-fixed-variant": "#861948",
+                        "tertiary-container": "#f26f9d",
+                        "surface-tint": "#78dc77",
+                        "inverse-on-surface": "#2e3035",
+                        "tertiary-fixed-dim": "#ffb1c7",
+                        "on-primary-fixed-variant": "#005313",
+                        "on-secondary-fixed-variant": "#42474e",
+                        "secondary": "#c2c7cf",
+                        "error": "#ffb4ab",
+                        "on-primary-container": "#003c0b",
+                        "background": "#111317",
+                        "tertiary-fixed": "#ffd9e2",
+                        "on-primary-fixed": "#002204",
+                        "surface-container-highest": "#333539",
+                        "surface": "#111317",
+                        "surface-bright": "#37393d",
+                        "surface-container-low": "#1a1c20",
+                        "on-background": "#e2e2e7",
+                        "inverse-primary": "#006e1c",
+                        "on-tertiary-container": "#690034",
+                        "inverse-surface": "#e2e2e7",
+                        "primary": "#78dc77",
+                        "surface-container": "#1e2024",
+                        "on-tertiary": "#650032",
+                        "on-primary": "#00390a",
+                        "on-secondary-container": "#b7bcc5",
+                        "surface-variant": "#333539",
+                        "on-error-container": "#ffdad6",
+                        "primary-fixed": "#94f990",
+                        "surface-container-lowest": "#0c0e12",
+                        "tertiary": "#ffb1c7",
+                        "on-secondary": "#2c3138",
+                        "primary-container": "#4caf50",
+                        "surface-container-high": "#282a2e",
+                        "on-error": "#690005",
+                        "secondary-fixed-dim": "#c2c7cf"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .glass-panel {
+            background: rgba(51, 53, 57, 0.6);
+            backdrop-filter: blur(20px);
+        }
+
+        /* Marker Styles */
+        .custom-marker {
+            background: transparent;
+            text-align: center;
+        }
+
+        .marker-box {
+            display: inline-block;
+            padding: 6px 12px 18px 12px;
+            border-radius: 12px;
+            border: 2px solid;
+            background-color: rgba(30, 32, 36, 0.85);
+            backdrop-filter: blur(4px);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            position: relative;
+            min-width: 60px;
+        }
+
+        .marker-icon {
+            font-size: 20px;
+            margin-bottom: 3px;
+        }
+
+        .marker-pill {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 1px solid;
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+            background-color: #282a2e;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        .leaflet-popup-content-wrapper {
+            background: #282a2e;
+            color: white;
+            border-radius: 8px;
+            border: 1px solid #333539;
+        }
+
+        .leaflet-popup-tip {
+            background: #282a2e;
+        }
+
+        #map {
+            z-index: 1;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-background selection:bg-primary selection:text-on-primary">
+    <!-- TopNavBar -->
+    <header
+        class="flex justify-between items-center px-8 h-16 w-full fixed top-0 bg-[#111317] dark:bg-zinc-950 z-50 border-b border-white/5">
+        <div class="flex items-center gap-8">
+            <span class="text-xl font-black tracking-tighter text-[#E2E2E7] dark:text-zinc-100 uppercase">Sentinel DSS
+                Central Java</span>
+            <nav class="hidden md:flex gap-6 items-center">
+                <a class="text-[#78DC77] border-b-2 border-[#78DC77] pb-1 font-bold font-inter tracking-tight label-sm:uppercase label-sm:tracking-wider"
+                    href="#">Dashboard</a>
+                <a class="text-[#899484] hover:text-[#E2E2E7] transition-colors duration-200 font-inter tracking-tight label-sm:uppercase label-sm:tracking-wider"
+                    href="#">Risk Map</a>
+                <a class="text-[#899484] hover:text-[#E2E2E7] transition-colors duration-200 font-inter tracking-tight label-sm:uppercase label-sm:tracking-wider"
+                    href="#">Analysis</a>
+                <a class="text-[#899484] hover:text-[#E2E2E7] transition-colors duration-200 font-inter tracking-tight label-sm:uppercase label-sm:tracking-wider"
+                    href="#">Reports</a>
+            </nav>
+        </div>
+        <div class="flex items-center gap-4">
+            <button
+                class="bg-primary-container text-on-primary-container px-4 py-1.5 rounded-lg text-sm font-bold hover:opacity-90 transition-all active:scale-95">Export
+                Data</button>
+            <div class="flex gap-2">
+                <span
+                    class="material-symbols-outlined p-2 rounded-full hover:bg-[#1E2024] cursor-pointer text-[#899484]">notifications</span>
+                <span
+                    class="material-symbols-outlined p-2 rounded-full hover:bg-[#1E2024] cursor-pointer text-[#899484]">settings</span>
+            </div>
+            <img alt="Administrator Profile" class="w-8 h-8 rounded-full border border-white/10"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDI95VjBWE6pGnMPs1ZbpToCLCkWj0DOA5o6E0UDC2bxZuppakSEpdKvj9_kmK94os3ap84JkoMFjlxhPF87PTLJOVmpXM6kkbwj4UZtTV7ySbayojXETJ_A9r8ggA-SUcADthcEbpXpShl6BTYzj7mm-r-o6-xDNSfzg_nKzzrUMSKRULzDOVc8H0qqrkjtG2tHJQEqMLxUeyaEFRSG-rS-yQIETjwO8gVBNXv56VhJ8vHImBIidJ09wB6Gu9Hn8LfNfxXOAbyJ1VX" />
+        </div>
+    </header>
+    <!-- SideNavBar -->
+    <aside
+        class="fixed left-0 top-16 bottom-0 w-64 bg-[#1A1C20] dark:bg-zinc-900 border-r border-white/5 flex flex-col pt-4 shadow-[32px_0_32px_-16px_rgba(0,0,0,0.3)] z-40">
+        <div class="px-6 mb-8">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary font-black">S
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-[#E2E2E7] leading-none">Analytical Sentinel</h2>
+                    <span class="text-[10px] text-outline uppercase tracking-widest font-bold">WP Method Engine</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-col gap-1 px-3 flex-grow">
+            <a class="flex items-center gap-4 px-4 py-3 bg-[#282A2E] text-[#78DC77] rounded-r-full border-l-4 border-[#78DC77] group transition-all duration-200"
+                href="#">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+                <span class="font-inter text-sm font-medium uppercase tracking-wider">Overview</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 text-[#899484] hover:bg-[#1E2024] hover:text-[#E2E2E7] rounded-r-full transition-all duration-200 hover:translate-x-1"
+                href="#">
+                <span class="material-symbols-outlined">grid_on</span>
+                <span class="font-inter text-sm font-medium uppercase tracking-wider">Weighted Matrix</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 text-[#899484] hover:bg-[#1E2024] hover:text-[#E2E2E7] rounded-r-full transition-all duration-200 hover:translate-x-1"
+                href="#">
+                <span class="material-symbols-outlined">map</span>
+                <span class="font-inter text-sm font-medium uppercase tracking-wider">Risk Geospatial</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 text-[#899484] hover:bg-[#1E2024] hover:text-[#E2E2E7] rounded-r-full transition-all duration-200 hover:translate-x-1"
+                href="#">
+                <span class="material-symbols-outlined">database</span>
+                <span class="font-inter text-sm font-medium uppercase tracking-wider">Central Java Data</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 text-[#899484] hover:bg-[#1E2024] hover:text-[#E2E2E7] rounded-r-full transition-all duration-200 hover:translate-x-1"
+                href="#">
+                <span class="material-symbols-outlined">admin_panel_settings</span>
+                <span class="font-inter text-sm font-medium uppercase tracking-wider">Admin Panel</span>
+            </a>
+        </div>
+        <div class="p-6">
+            <button
+                class="w-full py-3 bg-gradient-to-br from-primary to-primary-container text-on-primary font-bold rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-lg shadow-primary/10 active:scale-95">
+                <span class="material-symbols-outlined">add_chart</span>
+                New Analysis
+            </button>
+        </div>
+        <div class="px-3 pb-4 flex flex-col gap-1 border-t border-white/5 pt-4">
+            <a class="flex items-center gap-4 px-4 py-2 text-[#899484] hover:text-[#E2E2E7] transition-all" href="#">
+                <span class="material-symbols-outlined text-xl">help</span>
+                <span class="text-xs font-bold uppercase tracking-widest">Help Center</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-2 text-error/70 hover:text-error transition-all" href="#">
+                <span class="material-symbols-outlined text-xl">logout</span>
+                <span class="text-xs font-bold uppercase tracking-widest">Logout</span>
+            </a>
+        </div>
+    </aside>
+    <!-- Main Content Canvas -->
+    <main class="ml-64 mt-16 p-8 min-h-screen bg-background">
+        <!-- Header Section -->
+        <div class="mb-10 flex flex-col gap-2">
+            <h1 class="font-extrabold tracking-tight text-on-background leading-tight text-3xl uppercase">SISTEM
+                PENDUKUNG KEPUTUSAN UNTUK IDENTIFIKASI WILAYAH RAWAN PUTUS SEKOLAH PADA ANAK BERKEBUTUHAN KHUSUS</h1>
+            <p class="text-outline font-medium tracking-wide max-w-2xl">
+                Menganalisis Titik Risiko Berdasarkan Usia Remaja (Sistem Pendukung Keputusan WP) dengan Parameter
+                Kriteria Terukur.
+            </p>
+        </div>
+        <!-- Metric Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div
+                class="bg-surface-container border-l-4 border-primary p-6 rounded-r-xl transition-all hover:bg-surface-container-high">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="text-xs font-bold uppercase tracking-widest text-outline">Total Daerah</span>
+                    <span class="material-symbols-outlined text-primary">location_city</span>
+                </div>
+                <div class="text-5xl font-black tracking-tighter text-on-surface" id="total-wilayah">0</div>
+                <div class="mt-2 text-xs text-outline">Kabupaten/Kota Terdata</div>
+            </div>
+            <div
+                class="bg-surface-container border-l-4 border-[#2196F3] p-6 rounded-r-xl transition-all hover:bg-surface-container-high">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="text-xs font-bold uppercase tracking-widest text-outline">Total Disabilitas</span>
+                    <span class="material-symbols-outlined text-[#2196F3]">person_off</span>
+                </div>
+                <div class="text-5xl font-black tracking-tighter text-[#2196F3]" id="total-abk">0</div>
+                <div class="mt-2 text-xs text-outline">Terakumulasi per wilayah</div>
+            </div>
+            <div
+                class="bg-surface-container border-l-4 border-[#FF5252] p-6 rounded-r-xl transition-all hover:bg-surface-container-high">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="text-xs font-bold uppercase tracking-widest text-outline">Usia Rawan (15-18)</span>
+                    <span class="material-symbols-outlined text-[#FF5252]">warning</span>
+                </div>
+                <div class="text-5xl font-black tracking-tighter text-[#FF5252]" id="total-rawan">0</div>
+                <div class="mt-2 text-xs text-outline">Prioritas Intervensi</div>
+            </div>
+        </div>
+        <!-- Information Panel: Kriteria & Bobot -->
+        <div class="mb-10 bg-surface-container rounded-2xl p-1 overflow-hidden relative">
+            <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-primary to-transparent"></div>
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-primary">settings_suggest</span>
+                    <h3 class="text-lg font-bold uppercase tracking-widest">Kriteria &amp; Bobot (WP Method)</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div
+                        class="bg-surface-container-lowest p-5 rounded-xl border border-white/5 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-outline uppercase mb-1">Kriteria C1</div>
+                            <div class="text-xl font-bold text-on-surface">Total ABK</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-black text-primary">5</div>
+                            <div class="text-[10px] uppercase text-outline font-bold">Weighting</div>
+                        </div>
+                    </div>
+                    <div
+                        class="bg-surface-container-lowest p-5 rounded-xl border border-white/5 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-outline uppercase mb-1">Kriteria C2</div>
+                            <div class="text-xl font-bold text-on-surface">Usia Rawan (15-18)</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-black text-tertiary-container">3</div>
+                            <div class="text-[10px] uppercase text-outline font-bold">Weighting</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Map Section -->
+        <div class="mb-10 bg-surface-container rounded-3xl overflow-hidden relative h-[600px] border border-white/5">
+            <div id="map" class="absolute inset-0 z-0"></div>
+            <div
+                class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent pointer-events-none z-[2]">
+            </div>
+            <!-- Map Overlay UI -->
+            <div class="absolute top-6 left-6 z-10 glass-panel p-4 rounded-2xl border border-white/10">
+                <h4 class="text-xs font-bold uppercase tracking-widest mb-1">Geospatial Distribution</h4>
+                <div class="text-xl font-black text-on-surface">Central Java Risk Matrix</div>
+            </div>
+            <!-- Floating Legend -->
+            <div class="absolute bottom-6 right-6 z-10 glass-panel p-6 rounded-2xl border border-white/10 w-64">
+                <h4 class="text-xs font-bold uppercase tracking-widest text-outline mb-4">Risk Level Legend</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium">Very High Risk</span>
+                        <div class="w-12 h-3 rounded-full bg-[#FFCDD2]"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium">High Risk</span>
+                        <div class="w-12 h-3 rounded-full bg-[#FF5252]"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium">Medium</span>
+                        <div class="w-12 h-3 rounded-full bg-[#FFC107]"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium">Low</span>
+                        <div class="w-12 h-3 rounded-full bg-[#8BC34A]"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium">Safe</span>
+                        <div class="w-12 h-3 rounded-full bg-[#4CAF50]"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Data Table -->
+        <section class="bg-surface-container rounded-3xl overflow-hidden border border-white/5 mb-24">
+            <div class="p-8 border-b border-white/5 flex items-center justify-between bg-surface-container-high/50">
+                <div>
+                    <h3 class="text-xl font-bold tracking-tight">Ranking Wilayah Berisiko</h3>
+                    <p class="text-xs font-medium text-outline uppercase tracking-wider mt-1">Hasil Perhitungan Weighted
+                        Product (WP)</p>
+                </div>
+                <div class="flex gap-2 hidden md:flex">
+                    <button
+                        class="bg-surface-container-lowest border border-white/10 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest hover:bg-surface-container transition-all">Filter</button>
+                    <button
+                        class="bg-surface-container-lowest border border-white/10 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest hover:bg-surface-container transition-all">Sort
+                        By Rank</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-surface-container-lowest">
+                        <tr>
+                            <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline w-16">
+                                Rank</th>
+                            <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline">
+                                Kabupaten/Kota</th>
+                            <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline">Total
+                                ABK (C1)</th>
+                            <th
+                                class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline text-[#60A5FA]">
+                                Laki-Laki</th>
+                            <th
+                                class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline text-[#F472B6]">
+                                Perempuan</th>
+                            <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline">Usia
+                                Rawan (C2)</th>
+                            <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline">Vektor S
+                            </th>
+                            <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline">Vektor V
+                            </th>
+                            <th
+                                class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-outline text-center">
+                                Status Risiko</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5" id="table-body">
+                        <!-- API Data injected here via JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-6 bg-surface-container-lowest border-t border-white/5 flex justify-center">
+                <button class="text-xs font-bold uppercase tracking-widest text-primary hover:underline">View All 35
+                    Regions</button>
+            </div>
+        </section>
+    </main>
+    <!-- Contextual FAB -->
+    <button
+        class="fixed bottom-8 right-8 w-16 h-16 bg-primary rounded-full shadow-[0_0_20px_rgba(120,220,119,0.4)] flex items-center justify-center text-on-primary hover:scale-110 active:scale-95 transition-all z-50 group">
+        <span class="material-symbols-outlined text-3xl">insights</span>
+        <span
+            class="absolute right-20 bg-surface-container-highest text-on-surface px-4 py-2 rounded-xl text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-xl">Recalculate
+            Weighted Product</span>
+    </button>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('map', { attributionControl: false, zoomControl: false }).setView([-7.3000, 110.0000], 8);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        const koordinat_jateng = {
+            "KABUPATEN CILACAP": [-7.6333, 108.9667],
+            "KABUPATEN BANYUMAS": [-7.4333, 109.2333],
+            "KABUPATEN PURBALINGGA": [-7.3833, 109.3667],
+            "KABUPATEN BANJARNEGARA": [-7.4000, 109.6833],
+            "KABUPATEN KEBUMEN": [-7.6667, 109.6667],
+            "KABUPATEN PURWOREJO": [-7.7167, 110.0000],
+            "KABUPATEN WONOSOBO": [-7.3667, 109.9000],
+            "KABUPATEN MAGELANG": [-7.6000, 110.2167],
+            "KABUPATEN BOYOLALI": [-7.5333, 110.5833],
+            "KABUPATEN KLATEN": [-7.7167, 110.6000],
+            "KABUPATEN SUKOHARJO": [-7.6833, 110.8333],
+            "KABUPATEN WONOGIRI": [-7.8167, 110.9167],
+            "KABUPATEN KARANGANYAR": [-7.6000, 110.9500],
+            "KABUPATEN SRAGEN": [-7.4333, 111.0167],
+            "KABUPATEN GROBOGAN": [-7.0833, 110.9167],
+            "KABUPATEN BLORA": [-6.9667, 111.4167],
+            "KABUPATEN REMBANG": [-6.7167, 111.3500],
+            "KABUPATEN PATI": [-6.7500, 111.0333],
+            "KABUPATEN KUDUS": [-6.8000, 110.8500],
+            "KABUPATEN JEPARA": [-6.5833, 110.6667],
+            "KABUPATEN DEMAK": [-6.8917, 110.6389],
+            "KABUPATEN SEMARANG": [-7.1500, 110.4167],
+            "KABUPATEN TEMANGGUNG": [-7.3167, 110.1833],
+            "KABUPATEN KENDAL": [-7.0167, 110.2000],
+            "KABUPATEN BATANG": [-6.9833, 109.7333],
+            "KABUPATEN PEKALONGAN": [-7.0333, 109.6500],
+            "KABUPATEN PEMALANG": [-6.8833, 109.3833],
+            "KABUPATEN TEGAL": [-6.9833, 109.1333],
+            "KABUPATEN BREBES": [-6.8667, 108.9167],
+            "KOTA MAGELANG": [-7.4833, 110.2167],
+            "KOTA SURAKARTA": [-7.5667, 110.8167],
+            "KOTA SALATIGA": [-7.3333, 110.5000],
+            "KOTA SEMARANG": [-6.9667, 110.4167],
+            "KOTA PEKALONGAN": [-6.8833, 109.6667],
+            "KOTA TEGAL": [-6.8667, 109.1333]
+        };
+
+        function renderMapAndTable(dataToRender) {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+
+            let granTotal = 0;
+            let granRawan = 0;
+
+            document.getElementById('total-wilayah').textContent = dataToRender.length;
+
+            dataToRender.forEach((kab, idx) => {
+                granTotal += kab.c1_total;
+                granRawan += kab.c2_rawan;
+
+                let namaAtas = kab.nama.toUpperCase();
+                let shortName = namaAtas.replace(/(KABUPATEN|KOTA)\s+/i, '');
+                let mColor = kab.warna;
+
+                // Map the colors back to the semantic risk namings if necessary, but app.py handles colors:
+                // '#FFCDD2' (Very High), '#FF5252' (High), '#FFC107' (Medium), '#8BC34A' (Low), '#4CAF50' (Safe)
+
+                // Marker Peta
+                let coords = koordinat_jateng[namaAtas];
+                if (!coords) {
+                    for (const [key, value] of Object.entries(koordinat_jateng)) {
+                        if (key.includes(shortName)) { coords = value; break; }
+                    }
+                }
+
+                if (coords) {
+                    var customIcon = L.divIcon({
+                        className: 'custom-marker',
+                        html: `
+                        <div class="marker-box" style="border-color: ${mColor};">
+                            <div class="marker-icon"><i class="fa fa-exclamation-triangle" style="color: ${mColor};"></i></div>
+                            <div style="font-size: 13px;">${kab.ranking_risiko}</div>
+                            <div class="marker-pill" style="border-color: ${mColor};">${shortName}</div>
+                        </div>
+                    `,
+                        iconSize: [80, 60],
+                        iconAnchor: [40, 60]
+                    });
+
+                    var marker = L.marker(coords, { icon: customIcon }).addTo(map);
+                    marker.bindPopup(`
+                    <div style="text-align:center; padding:5px;">
+                        <b style="font-size:14px; color:${mColor}">${kab.nama}</b><br><br>
+                        Status: <b style="color:${mColor}">${kab.risiko}</b><br>
+                        Usia Rawan (15-18): <b>${kab.c2_rawan.toLocaleString('id-ID')}</b><br>
+                        Total ABK: <b>${kab.c1_total.toLocaleString('id-ID')}</b><br>
+                        Vektor V: <b>${kab.vektor_v.toFixed(4)}</b>
+                    </div>
+                `);
+                }
+
+                // Text colors mapping based on background
+                let textColorForBadge = (mColor === '#FFCDD2' || mColor === '#FFC107' || mColor === '#8BC34A') ? '#111317' : '#FFFFFF';
+                let bgClass = (idx % 2 !== 0) ? 'bg-surface-container-low/30' : '';
+
+                // Baris Tabel
+                let tr = document.createElement('tr');
+                tr.className = `hover:bg-surface-container-high transition-colors group ${bgClass}`;
+                tr.innerHTML = `
+                <td class="px-8 py-6">
+                    <div class="w-8 h-8 rounded-full bg-primary/10 text-primary/80 flex items-center justify-center font-black">${kab.ranking_risiko}</div>
+                </td>
+                <td class="px-8 py-6 font-bold text-on-surface">${kab.nama}</td>
+                <td class="px-8 py-6 font-medium">${kab.c1_total.toLocaleString('id-ID')}</td>
+                <td class="px-8 py-6 font-medium text-[#60A5FA]">${kab.total_laki.toLocaleString('id-ID')}</td>
+                <td class="px-8 py-6 font-medium text-[#F472B6]">${kab.total_perempuan.toLocaleString('id-ID')}</td>
+                <td class="px-8 py-6 font-medium">${kab.c2_rawan.toLocaleString('id-ID')}</td>
+                <td class="px-8 py-6 font-mono text-xs">${kab.vektor_s.toFixed(3)}</td>
+                <td class="px-8 py-6 font-mono text-xs">${kab.vektor_v.toFixed(4)}</td>
+                <td class="px-8 py-6 text-center">
+                    <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter w-full inline-block text-center" style="background-color: ${mColor}; color: ${textColorForBadge};">${kab.risiko}</span>
+                </td>
+            `;
+                tbody.appendChild(tr);
+            });
+
+            // Update Highlight
+            document.getElementById('total-abk').textContent = granTotal.toLocaleString('id-ID');
+            document.getElementById('total-rawan').textContent = granRawan.toLocaleString('id-ID');
+        }
+
+        // Fetch Data
+        fetch('/api/statistik_jateng')
+            .then(response => response.json())
+            .then(data => {
+                renderMapAndTable(data);
+            })
+            .catch(error => console.error('Error mengambil data:', error));
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cetak Laporan - Sentinel DSS</title>
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif;
+            color: #000;
+            background: #fff;
+            margin: 0;
+            padding: 20mm;
+            line-height: 1.5;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 18pt;
+            text-transform: uppercase;
+        }
+        .header h2 {
+            margin: 5px 0 0;
+            font-size: 14pt;
+            font-weight: normal;
+        }
+        .meta-info {
+            margin-bottom: 20px;
+            font-size: 11pt;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 10pt;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .footer {
+            margin-top: 50px;
+            text-align: right;
+            font-size: 11pt;
+        }
+        .footer .signature {
+            margin-top: 60px;
+            font-weight: bold;
+        }
+        @media print {
+            @page {
+                size: A4;
+                margin: 20mm;
+            }
+            body { padding: 0; }
+            .no-print { display: none !important; }
+        }
+        .print-btn {
+            display: block;
+            width: 200px;
+            margin: 0 auto 30px;
+            padding: 10px 20px;
+            background-color: #000;
+            color: #fff;
+            text-align: center;
+            text-decoration: none;
+            font-family: sans-serif;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <button onclick="window.print()" class="print-btn no-print">Cetak Laporan</button>
+
+    <div class="header">
+        <h1>LAPORAN HASIL IDENTIFIKASI WILAYAH RAWAN PUTUS SEKOLAH (ABK)</h1>
+        <h2>Metode Weighted Product (WP) - Provinsi Jawa Tengah</h2>
+    </div>
+
+    <div class="meta-info">
+        <p><b>Tanggal Cetak:</b> <span id="current-date"></span></p>
+        <p><b>Parameter Utama:</b> Total ABK (C1, Bobot=5), Usia Rawan 15-18 Th (C2, Bobot=3)</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th class="text-center" style="width: 50px;">Rank</th>
+                <th>Kabupaten/Kota</th>
+                <th class="text-center">Total ABK (C1)</th>
+                <th class="text-center">Usia Rawan (C2)</th>
+                <th class="text-center">Vektor S</th>
+                <th class="text-center">Vektor V</th>
+                <th class="text-center">Status Risiko</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for kab in data %}
+            <tr>
+                <td class="text-center">{{ kab.ranking_risiko }}</td>
+                <td>{{ kab.nama }}</td>
+                <td class="text-center">{{ "{:,}".format(kab.c1_total) }}</td>
+                <td class="text-center">{{ "{:,}".format(kab.c2_rawan) }}</td>
+                <td class="text-center">{{ "%.3f"|format(kab.vektor_s) }}</td>
+                <td class="text-center">{{ "%.4f"|format(kab.vektor_v) }}</td>
+                <td class="text-center">{{ kab.risiko }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <p>Disahkan oleh,</p>
+        <p>Tim Analis Data Provinsi</p>
+        <div class="signature">( Administrator )</div>
+    </div>
+
+    <script>
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('id-ID', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+        // Auto print on load
+        window.onload = function() {
+            setTimeout(function() {
+                window.print();
+            }, 500);
+        };
+    </script>
+</body>
+</html>

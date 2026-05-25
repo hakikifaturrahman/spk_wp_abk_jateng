@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Sentinel DSS{% endblock %}
+
+{% block content %}
+<div class="min-h-screen w-full flex items-center justify-center bg-background py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Brand/Header -->
+        <div class="text-center">
+            <div class="mx-auto h-16 w-16 rounded-2xl bg-gradient-to-br from-primary to-primary-container flex items-center justify-center text-on-primary font-black text-2xl shadow-lg shadow-primary/20">
+                S
+            </div>
+            <h2 class="mt-6 text-3xl font-black tracking-tight text-on-background uppercase">
+                Sentinel DSS
+            </h2>
+            <p class="mt-2 text-sm text-outline font-semibold tracking-widest uppercase">
+                Central Java Analytical Engine
+            </p>
+        </div>
+
+        <!-- Card Container -->
+        <div class="bg-surface-container rounded-3xl p-8 border border-white/5 shadow-2xl relative overflow-hidden">
+            <!-- Top decorative line -->
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-primary-container to-transparent"></div>
+
+            <h3 class="text-lg font-bold text-on-surface mb-6 uppercase tracking-wider text-center">Administrator Login</h3>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="mb-6 space-y-2">
+                        {% for category, message in messages %}
+                            {% if category == 'error' %}
+                                <div class="bg-[#93000a]/20 border-l-4 border-error text-[#ffdad6] p-4 rounded-r-xl text-xs font-semibold flex items-center gap-3">
+                                    <span class="material-symbols-outlined text-lg">error</span>
+                                    <span>{{ message }}</span>
+                                </div>
+                            {% elif category == 'success' %}
+                                <div class="bg-[#005313]/20 border-l-4 border-primary text-[#94f990] p-4 rounded-r-xl text-xs font-semibold flex items-center gap-3">
+                                    <span class="material-symbols-outlined text-lg">check_circle</span>
+                                    <span>{{ message }}</span>
+                                </div>
+                            {% else %}
+                                <div class="bg-surface-container-high border-l-4 border-outline text-on-surface-variant p-4 rounded-r-xl text-xs font-semibold flex items-center gap-3">
+                                    <span class="material-symbols-outlined text-lg">info</span>
+                                    <span>{{ message }}</span>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form class="space-y-6" action="{{ url_for('login') }}" method="POST">
+                <!-- Username Field -->
+                <div>
+                    <label for="username" class="block text-[10px] font-black uppercase tracking-widest text-outline mb-2">Username</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-xl">person</span>
+                        <input id="username" name="username" type="text" required 
+                            class="appearance-none block w-full pl-12 pr-4 py-3 bg-surface-container-lowest text-on-background placeholder-outline/50 border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary transition-all duration-200 text-sm"
+                            placeholder="Enter your username">
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div>
+                    <label for="password" class="block text-[10px] font-black uppercase tracking-widest text-outline mb-2">Password</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-xl">lock</span>
+                        <input id="password" name="password" type="password" required 
+                            class="appearance-none block w-full pl-12 pr-4 py-3 bg-surface-container-lowest text-on-background placeholder-outline/50 border-0 border-b-2 border-transparent focus:ring-0 focus:border-primary transition-all duration-200 text-sm"
+                            placeholder="Enter your password">
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="pt-2">
+                    <button type="submit" 
+                        class="group relative w-full flex justify-center py-4 px-4 bg-gradient-to-br from-primary to-primary-container text-on-primary text-sm font-black uppercase tracking-widest rounded-xl hover:opacity-95 transition-all duration-200 shadow-lg shadow-primary/10 active:scale-[0.98]">
+                        Sign In
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-xs text-outline font-medium">
+                    Don't have an account? 
+                    <a href="{{ url_for('register') }}" class="text-primary hover:underline font-bold ml-1">Register here</a>
+                </p>
+            </div>
+        </div>
+
+        <p class="text-center text-[10px] text-outline uppercase tracking-wider font-bold">
+            Sentinel DSS &copy; 2026. All rights reserved.
+        </p>
+    </div>
+</div>
+{% endblock %}
